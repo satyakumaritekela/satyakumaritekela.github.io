@@ -51,7 +51,10 @@ function fillIntro(profile) {
   $("name").textContent = profile.name;
   $("headline").textContent = profile.headline ?? "";
   $("about").textContent = profile.about ?? "";
-  $("photo").src = profile.photo?.src ?? "";
+  $("photo").hidden = !profile.photo?.src;
+  if (profile.photo?.src) $("photo").src = profile.photo.src;
+  $("photo").alt = profile.photo?.alt ?? "";
+  $("cursor-name").textContent = profile.name.split(" ")[0];
   $("actions").append(...contactLinks(profile));
   $("contact-links").append(...contactLinks(profile));
   if (profile.contact) $("contact-title").textContent = profile.contact;
@@ -120,7 +123,7 @@ function startMap(profile) {
     return null;
   }
   const { points, search } = buildSpace(entries, (profile.skills ?? []).flatMap((group) => group.items ?? []));
-  const hint = "Names with more in common tend to sit closer together. Drag my photo to see what’s nearby.";
+  const hint = "Names with more in common tend to sit closer together. Drag the cursor to see what’s nearby.";
 
   // aloud: whether a screen reader should announce it. Scrolling past things should stay silent.
   function say(text, node, aloud = true) {
@@ -147,7 +150,7 @@ function startMap(profile) {
   }
 
   const map = createMap({
-    space: $("space"), canvas: $("field"), names: $("names"), face: $("face"), points,
+    space: $("space"), canvas: $("field"), names: $("names"), marker: $("marker"), points,
     onPick(node) {
       visit(node);
       if (node.kind !== "skill" && sideBySide.matches) goTo(node.id);
@@ -206,7 +209,7 @@ function startMap(profile) {
     goTo($("read").hash.slice(1));
   });
 
-  // Beside the text, the photo follows along: it visits whatever is being read.
+  // Beside the text, the cursor follows along: it visits whatever is being read.
   let reading = null, queued = false;
   function follow() {
     queued = false;

@@ -1,5 +1,5 @@
-// The map: names placed by similarity, a photo that travels between them, and a field of small
-// vectors that always point at the photo. Everything rests when nothing is moving.
+// The map: names placed by similarity, a cursor that travels between them, and a field of small
+// vectors that always point at the cursor. Everything rests when nothing is moving.
 
 import { flatten, similarity } from "./vectors.js";
 
@@ -8,12 +8,12 @@ const GAP = 5; // px kept clear around each name
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
-export function createMap({ space, canvas, names, face, points, onPick, onMove }) {
+export function createMap({ space, canvas, names, marker, points, onPick, onMove }) {
   const context = canvas.getContext("2d");
   const places = flatten(points);
   let width = 0, height = 0, colours = {};
   let mode = { type: "home" };
-  let related = []; // [{ node, strength }] joined to the photo by lines
+  let related = []; // [{ node, strength }] joined to the cursor by lines
   let ripple = -Infinity;
   let grabbed = null;
   let pointer = null; // where the mouse is, so the field can stir under it
@@ -40,7 +40,7 @@ export function createMap({ space, canvas, names, face, points, onPick, onMove }
     canvas.width = width * ratio;
     canvas.height = height * ratio;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    me.r = face.offsetWidth / 2 + 3;
+    me.r = marker.offsetWidth / 2 + 3;
     for (const node of nodes) {
       node.element.hidden = false;
       node.w = node.element.offsetWidth;
@@ -137,7 +137,7 @@ export function createMap({ space, canvas, names, face, points, onPick, onMove }
   }
 
   // Gives each name the free spot closest to where it wants to be, so names never cover each
-  // other or the photo. The chosen name goes first, then matches, projects, jobs and skills.
+  // other or the cursor. The chosen name goes first, then matches, projects, jobs and skills.
   // On a very small map the last few may find no room, and are left out until there is some.
   function settle(wished, close) {
     const importance = (node) => (wished.get(node).fixed ? 0 : close.has(node) ? 1 : { project: 2, job: 3, skill: 4 }[node.kind]);
@@ -213,7 +213,7 @@ export function createMap({ space, canvas, names, face, points, onPick, onMove }
     for (const node of nodes) {
       node.element.style.transform = `translate(${node.x - node.w / 2}px, ${node.y - node.h / 2}px) scale(${node.scale})`;
     }
-    face.style.transform = `translate(${me.x - face.offsetWidth / 2}px, ${me.y - face.offsetHeight / 2}px)`;
+    marker.style.transform = `translate(${me.x - marker.offsetWidth / 2}px, ${me.y - marker.offsetHeight / 2}px)`;
   }
 
   /* Motion: every point is on a spring to its goal. */
@@ -275,29 +275,29 @@ export function createMap({ space, canvas, names, face, points, onPick, onMove }
     onMove(related.map(({ node }) => node));
   }
 
-  face.addEventListener("pointerdown", (event) => {
+  marker.addEventListener("pointerdown", (event) => {
     if (event.button) return;
-    face.setPointerCapture(event.pointerId);
-    grabbed = { face: true };
-    face.classList.add("held");
+    marker.setPointerCapture(event.pointerId);
+    grabbed = { marker: true };
+    marker.classList.add("held");
   });
-  face.addEventListener("pointermove", (event) => {
-    if (!grabbed?.face) return;
+  marker.addEventListener("pointermove", (event) => {
+    if (!grabbed?.marker) return;
     const { x, y } = pointIn(event);
     carry(x, y);
     // Stay under the finger rather than trailing behind it.
     Object.assign(me, { x: me.goalX, y: me.goalY, vx: 0, vy: 0 });
   });
   for (const type of ["pointerup", "pointercancel"]) {
-    face.addEventListener(type, () => {
-      if (!grabbed?.face) return;
+    marker.addEventListener(type, () => {
+      if (!grabbed?.marker) return;
       grabbed = null;
-      face.classList.remove("held");
+      marker.classList.remove("held");
       ripple = performance.now();
       wake();
     });
   }
-  face.addEventListener("keydown", (event) => {
+  marker.addEventListener("keydown", (event) => {
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
     if (!step) return;
     event.preventDefault();
@@ -389,11 +389,11 @@ export function createMap({ space, canvas, names, face, points, onPick, onMove }
   readColours();
   measure();
   plan();
-  // Opening: every name flies out from the photo.
+  // Opening: every name flies out from the cursor.
   Object.assign(me, { x: me.goalX, y: me.goalY });
   for (const node of nodes) Object.assign(node, { x: me.x, y: me.y });
   names.classList.add("ready");
-  face.classList.add("ready");
+  marker.classList.add("ready");
   ripple = performance.now();
   wake();
 

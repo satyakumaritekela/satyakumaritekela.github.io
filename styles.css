@@ -82,6 +82,7 @@ kbd:empty { display: none; }
 [data-theme="dark"] #theme svg { transform: rotate(180deg); }
 
 .hero { padding-block: 2rem 2.25rem; }
+.portrait { display: block; width: 4rem; height: 4rem; margin-bottom: 1.25rem; border-radius: 50%; object-fit: cover; }
 h1 {
   font-size: clamp(2.75rem, 13vw, 4.5rem);
   font-weight: 800;
@@ -132,8 +133,8 @@ h1 {
 
 .space { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 #field { position: absolute; inset: 0; width: 100%; height: 100%; }
-#names, .face { visibility: hidden; }
-#names.ready, .face.ready { visibility: visible; }
+#names, .marker { visibility: hidden; }
+#names.ready, .marker.ready { visibility: visible; }
 .name {
   position: absolute;
   left: 0;
@@ -151,24 +152,39 @@ h1 {
 .name.project { font-size: 1.0625rem; font-weight: 800; font-stretch: 112%; letter-spacing: -0.025em; }
 .name.near, .name:hover { color: var(--accent); }
 .name.far { color: var(--map-quiet); }
-.face {
+.marker {
   position: absolute;
   left: 0;
   top: 0;
-  width: 4rem;
-  height: 4rem;
-  border-radius: 50%;
-  outline: 4px solid var(--accent);
-  outline-offset: 0;
-  background: var(--accent);
+  width: 5.25rem;
+  height: 5.25rem;
+  padding: 0;
   cursor: grab;
   touch-action: none;
   user-select: none;
 }
-.face:focus-visible { border-radius: 50%; outline-width: 8px; }
-.face.held { cursor: grabbing; }
-.face img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; pointer-events: none; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.face:hover img { transform: scale(1.08); }
+.marker.held { cursor: grabbing; }
+/* It drifts gently while waiting, and holds still while someone moves it. */
+.cursor { position: absolute; left: 18%; top: 24%; animation: drift 5s ease-in-out infinite; }
+.marker.held .cursor { animation-play-state: paused; }
+.cursor svg { display: block; fill: var(--accent); stroke: var(--map); }
+.cursor span {
+  position: absolute;
+  left: 1.1rem;
+  top: 1.6rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 0.2rem 0.8rem 0.8rem 0.8rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0); }
+  30% { transform: translate(5px, -6px); }
+  65% { transform: translate(-4px, 5px); }
+}
 
 /* Text */
 .content { padding-bottom: 4rem; }
@@ -253,7 +269,8 @@ dialog :focus-visible { outline-color: currentColor; }
   .entry h3 { font-size: 1.875rem; }
   .ask { padding-top: 1.75rem; }
   #query { font-size: 1.875rem; }
-  .face { width: 5rem; height: 5rem; }
+  .marker { width: 6rem; height: 6rem; }
+  .portrait { width: 5rem; height: 5rem; }
   .name { font-size: clamp(1rem, 1vw, 1.25rem); }
   .name.project { font-size: clamp(1.3125rem, 1.45vw, 1.75rem); }
   .caption { min-height: 6.6rem; padding-bottom: 1.5rem; }

@@ -54,7 +54,7 @@ Content and style are separate, so a redesign never touches `profile.json`.
 Each project and job becomes a vector of its words: name, tags, keywords and text, with rare words
 counting more. The angle between two vectors says how alike they are, and the map is laid out so that
 alike things sit close together. A search becomes a vector too, and the closest names gather round the
-photo. It matches words, not meaning. Anything added to `profile.json` joins the map by itself.
+cursor. It matches words, not meaning. Anything added to `profile.json` joins the map by itself.
 
 Try a redesign on a branch, then merge it into `master` when you like it.
 
