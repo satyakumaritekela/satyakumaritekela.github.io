@@ -2,120 +2,144 @@
   "name": "Satya Kumar Itekela",
   "github": "satyakumaritekela",
   "photo": {
-    "src": "images/portrait.webp",
-    "alt": "Satya Kumar Itekela smiling, with the sea behind"
+    "src": "images/photo.jpg",
+    "alt": "Satya Kumar Itekela"
   },
-  "headline": "Full-stack developer, now learning AI engineering in public.",
-  "about": "I’ve spent more than six years building web applications with TypeScript, React and Node. My latest project searches 2,504 quotes by what they mean, not just the words they use.",
+  "headline": "Full-stack software engineer, now building search that works by meaning.",
+  "about": "I’m a software engineer at Cozey, with more than six years in full-stack and front-end roles, including at Autodesk and WonderFi. My latest project searches 2,504 quotes by what they mean, not just the words they use.",
   "action": {
     "label": "Try the quote search",
     "url": "https://satyakumaritekela.github.io/RAG-pipeline/"
   },
   "links": [
-    { "label": "GitHub", "url": "https://github.com/satyakumaritekela" },
-    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/satyaitekela" }
+    {"label": "GitHub", "url": "https://github.com/satyakumaritekela"},
+    {"label": "LinkedIn", "url": "https://www.linkedin.com/in/satyaitekela"}
   ],
-  "email": "satyaitekela@gmail.com",
-
-  "searchExamples": ["semantic search", "real time", "React", "Android", "AWS", "Python"],
-
+  "email": "satyakitekela@gmail.com",
+  "searchExamples": ["semantic search", "real time", "React", "AWS"],
   "projects": [
     {
       "name": "Quote search",
       "repo": "RAG-pipeline",
       "live": "https://satyakumaritekela.github.io/RAG-pipeline/",
       "year": 2026,
-      "summary": "Ask a question and get the closest of 2,504 quotes, matched by meaning. A small embedding model in your browser turns the question into numbers, and a Qdrant vector database finds the nearest quotes. Indexing and retrieval are written twice, in TypeScript and in Python.",
-      "tags": ["TypeScript", "Python", "Qdrant", "MiniLM embeddings", "Semantic search", "RAG retrieval"]
-    },
-    {
-      "name": "AI labs",
-      "repo": "ai-labs",
-      "year": 2026,
-      "summary": "A public log of learning AI engineering, from Python basics towards LLM APIs, retrieval and agents. It holds topic notes, daily logs and small exercises.",
-      "tags": ["Python", "Learning log"]
+      "summary": "Ask a question and get the closest of 2,504 quotes, matched by meaning. A small model in your browser turns the question into a vector, then a serverless function on Vercel finds its nearest neighbours in a Qdrant database. Indexing and retrieval are written in both TypeScript and Python.",
+      "tags": ["TypeScript", "Python", "Qdrant", "Embeddings", "Vercel", "Semantic search"],
+      "keywords": ["ai", "ml", "machine learning", "nlp", "database", "vercel", "frontend", "backend", "api"]
     },
     {
       "name": "Lift management",
       "repo": "LiftManagement",
       "year": 2022,
       "summary": "A lift management system with a React interface and an Express server, both tested.",
-      "tags": ["TypeScript", "React", "Node.js", "Express"]
+      "tags": ["TypeScript", "React", "Node.js", "Express"],
+      "keywords": ["elevator", "testing", "frontend", "backend"]
     },
     {
       "name": "Shared calculator",
       "repo": "calculator_logs",
       "year": 2021,
       "summary": "A calculator that shows every calculation to everyone connected, as it happens.",
-      "tags": ["Real time", "Socket.io", "React", "Node.js", "Express"]
+      "tags": ["Real time", "Socket.io", "React", "Node.js", "Express"],
+      "keywords": ["realtime", "live", "websocket", "chat", "frontend", "backend"]
     },
     {
       "name": "Link shortener",
       "repo": "Link-Shortening-Service",
       "year": 2021,
       "summary": "An API and small web page that turn long addresses into short ones.",
-      "tags": ["Node.js", "Express", "MongoDB"]
+      "tags": ["Node.js", "Express", "MongoDB"],
+      "keywords": ["url", "rest", "backend", "database"]
     },
     {
       "name": "Ticket reservations",
       "repo": "Project-TRS-Tourism-Application",
       "year": 2021,
       "summary": "A website and an Android app for finding tourist destinations and booking a ticket. The linked code is the Python service behind them.",
-      "tags": ["Python", "Android", "Docker", "Tourism"]
+      "tags": ["Python", "Android", "Docker", "Tourism"],
+      "keywords": ["travel", "mobile", "django", "cloud", "backend", "rest"]
     },
     {
       "name": "Taskatic",
       "repo": "Taskatic",
       "year": 2020,
       "summary": "Team and project management on one page: tasks, backlogs, a calendar view of progress, and reports.",
-      "tags": ["React", "Node.js", "Express", "MongoDB"]
+      "tags": ["React", "Node.js", "Express", "MongoDB"],
+      "keywords": ["productivity", "frontend", "backend", "database", "charts"]
     },
     {
       "name": "Learning management",
       "repo": "Learning-Management-System",
       "year": 2020,
       "summary": "A serverless learning management system with user accounts, data processing, instant messaging and a virtual assistant.",
-      "tags": ["Serverless", "AWS", "Python", "Node.js", "React"]
+      "tags": ["Serverless", "AWS", "Google Cloud", "Firebase", "Python", "React"],
+      "keywords": ["education", "chat", "chatbot", "cloud", "ai", "sentiment", "clustering", "authentication"]
     },
     {
       "name": "Meal prep",
       "repo": "MealPrep",
       "year": 2020,
       "summary": "An Android app for finding, watching and sharing recipes, with ingredients and nutrition facts for each one.",
-      "tags": ["Android", "Recipes"]
-    }
-  ],
-
-  "hiddenRepos": ["assessment", "Carousel"],
-
-  "experience": [
-    {
-      "role": "Web Software Developer",
-      "company": "Datifex",
-      "dates": "Joined January 2021",
-      "highlights": [
-        "Built REST APIs with Node.js and secured them with Azure Active Directory.",
-        "Developed live notifications that reach many users at once, using Socket.io.",
-        "Added OAuth 2.0 sign-in with the Microsoft Authentication Library."
-      ]
+      "tags": ["Android", "Firebase", "Recipes"],
+      "keywords": ["mobile", "food", "video"]
     },
     {
-      "role": "Front-end Engineer Intern",
-      "company": "Lupex Trade",
-      "dates": "May 2020 – July 2020",
+      "name": "Book search",
+      "repo": "Search-Books-Retrieval",
+      "year": 2020,
+      "summary": "A small library app for searching a catalogue and keeping notes. An Angular front end talks to separate Express services, all running in Docker on AWS.",
+      "tags": ["Angular", "Node.js", "Express", "MongoDB", "Docker", "AWS"],
+      "keywords": ["microservices", "cloud", "frontend", "backend", "database"]
+    }
+  ],
+  "hiddenRepos": ["assessment", "Carousel", "ai-labs"],
+  "experience": [
+    {
+      "role": "Software Engineer",
+      "company": "Cozey",
+      "dates": "January 2025 – present",
+      "place": "Canada",
+      "highlights": ["Working with React and AWS."],
+      "keywords": ["frontend"]
+    },
+    {
+      "role": "Software Engineer, Full-Stack",
+      "company": "Autodesk",
+      "dates": "May 2022 – January 2025",
+      "place": "Toronto, Ontario",
+      "highlights": ["Worked with React and AWS."],
+      "keywords": ["frontend", "backend"]
+    },
+    {
+      "role": "Full Stack Engineer",
+      "company": "WonderFi",
+      "dates": "January 2021 – April 2022",
+      "place": "Vancouver, British Columbia",
       "highlights": [
-        "Improved performance by replacing class-based React components with Hooks.",
-        "Managed application state with useReducer and useContext."
-      ]
+        "Part of the team that built a platform to simplify DeFi for its users, with an emphasis on simplicity and education."
+      ],
+      "keywords": ["finance", "decentralised", "crypto", "frontend", "backend"]
     },
     {
       "role": "Front End Engineer",
+      "company": "Lupex",
+      "dates": "July 2020 – December 2020",
+      "highlights": [
+        "Improved performance by replacing class-based React components with Hooks.",
+        "Managed application state with useReducer and useContext."
+      ],
+      "keywords": ["frontend"]
+    },
+    {
+      "role": "Front End Developer",
       "company": "Dalhousie University",
       "dates": "January 2020 – March 2020",
+      "place": "Halifax, Nova Scotia",
       "highlights": [
         "Designed pages and wrote new content for the Student Ratings of Instruction website.",
         "Brought the HTML, CSS and JavaScript into Adobe Experience Manager."
-      ]
+      ],
+      "keywords": ["frontend", "web design"]
     },
     {
       "role": "Full Stack Developer",
@@ -123,32 +147,48 @@
       "dates": "June 2017 – August 2019",
       "highlights": [
         "Built reusable React components that cut work for other development teams by 20%.",
+        "Managed application state and asynchronous calls with Redux.",
         "Delivered over 50 user stories and enhancements, and fixed over 250 bugs and issues.",
         "Mentored a team of new hires on the project’s architecture and technologies."
-      ]
+      ],
+      "keywords": ["frontend", "testing", "mentoring", "teaching"]
     }
   ],
-
   "skills": [
-    { "group": "Interfaces", "items": ["TypeScript", "JavaScript", "React", "Redux", "Angular", "HTML", "CSS", "Sass"] },
-    { "group": "Servers and data", "items": ["Node.js", "Express", "Spring Boot", "Java", "Python", "MongoDB", "SQL"] },
-    { "group": "Cloud", "items": ["AWS", "Google Cloud", "Firebase", "Docker", "Heroku"] },
-    { "group": "Mobile", "items": ["Android", "React Native"] },
-    { "group": "Search by meaning", "items": ["Qdrant", "Embeddings"] }
+    {
+      "group": "Interfaces",
+      "items": ["TypeScript", "JavaScript", "React", "Redux", "Angular", "HTML", "CSS", "Sass"]
+    },
+    {
+      "group": "Servers and data",
+      "items": ["Node.js", "Express", "Socket.io", "Spring Boot", "Java", "Python", "MongoDB", "SQL"]
+    },
+    {"group": "Cloud", "items": ["AWS", "Serverless", "Google Cloud", "Firebase", "Docker", "Heroku"]},
+    {"group": "Mobile", "items": ["Android", "React Native"]},
+    {
+      "group": "Search",
+      "items": ["Qdrant", "Embeddings", "Search engine optimization (SEO)", "Generative engine optimization"]
+    }
   ],
-
   "education": [
     {
       "course": "Master of Applied Computer Science",
       "school": "Dalhousie University",
-      "dates": "September 2019 – April 2021"
+      "dates": "2019 – 2021"
     },
     {
       "course": "Bachelor of Technology in Electronics and Communication Engineering",
-      "school": "Amrita University",
-      "dates": "June 2013 – May 2017"
+      "school": "Amrita Vishwa Vidyapeetham",
+      "dates": "2013 – 2017"
     }
   ],
-
-  "contact": "Want to discuss a project, or just say hi? My inbox is open."
+  "credentials": [
+    {"title": "Web Performance Fundamentals, v2", "kind": "Certification"},
+    {"title": "Front End Libraries", "kind": "Certification"},
+    {
+      "title": "Controlling the motor direction by tilting the head, using KNN classifier to identify the pattern",
+      "kind": "Publication"
+    }
+  ],
+  "contact": "Want to discuss a project, or just say hi?"
 }

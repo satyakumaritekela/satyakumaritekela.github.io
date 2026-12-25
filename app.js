@@ -1,12 +1,13 @@
-// Fills the page from data/profile.json, then adds the newest public repositories from GitHub.
-// Everything is written with textContent, and only https links are allowed.
+// Fills the page from data/profile.json, connects it to the map, and adds the newest public
+// repositories from GitHub. Everything is written with textContent, and only https links are allowed.
+
+import { buildSpace } from "./vectors.js";
+import { createMap } from "./map.js";
 
 const $ = (id) => document.getElementById(id);
 const REPOS_SHOWN = 6; // repositories listed before "Show all"
-const STOP_WORDS = new Set("a an and any app apps are do does for have i in is me my of on or project projects show something that the to using what with you your".split(" "));
-
-let items = []; // every project on the page: { name, words, element, featured, ... }
-let showAll = false;
+const sideBySide = matchMedia("(min-width: 64rem)"); // the map stays beside the text
+const still = matchMedia("(prefers-reduced-motion: reduce)");
 
 function make(tag, className, text) {
   const element = document.createElement(tag);
@@ -32,117 +33,310 @@ function makeLink(label, value, className) {
   return link;
 }
 
-function wordsIn(text) {
-  return text.toLowerCase().split(/[^a-z0-9+#]+/).filter(Boolean);
+const listed = (words) => new Intl.ListFormat("en").format(words);
+
+/* Readable content */
+
+function contactLinks(profile) {
+  const links = (profile.links ?? []).map((link) => makeLink(link.label, link.url));
+  if (/^[^\s@?&]+@[^\s@?&]+$/.test(profile.email ?? "")) {
+    const email = make("a", "", "Email");
+    email.href = `mailto:${profile.email}`;
+    links.unshift(email);
+  }
+  return links.filter(Boolean);
 }
 
-/* Projects */
+function fillIntro(profile) {
+  $("name").textContent = profile.name;
+  $("headline").textContent = profile.headline ?? "";
+  $("about").textContent = profile.about ?? "";
+  $("photo").src = profile.photo?.src ?? "";
+  $("actions").append(...contactLinks(profile));
+  $("contact-links").append(...contactLinks(profile));
+  if (profile.contact) $("contact-title").textContent = profile.contact;
+}
 
-function makeItem({ name, url, live, year, updated, summary, tags = [], featured = false }) {
-  const element = make("li");
-  const heading = make("h3");
-  heading.append(makeLink(name, live ?? url) ?? name);
+function makeEntry(id, title, facts) {
+  const article = make("article", "entry");
+  article.id = id;
+  const heading = make("h3", "", title);
+  heading.tabIndex = -1;
+  article.append(heading);
+  if (facts) article.append(make("p", "facts", facts));
+  return article;
+}
 
-  const details = make("div");
-  if (summary) details.append(make("p", "summary", summary));
-  const facts = [...tags, year, updated && `updated ${updated}`].filter(Boolean).join(", ");
-  if (facts) details.append(make("p", "tags", facts));
-  if (live) {
-    const source = makeLink("See the code", url, "source");
-    if (source) {
-      source.setAttribute("aria-label", `See the code for ${name}`);
-      details.append(source);
+function makeProject(project, user) {
+  const article = makeEntry(`project-${project.repo}`, project.name, project.year && String(project.year));
+  if (project.summary) article.append(make("p", "", project.summary));
+  if (project.tags?.length) article.append(make("p", "facts", project.tags.join(", ")));
+  const links = make("p", "links");
+  const live = project.live && makeLink("Open it", project.live);
+  const code = makeLink("See the code", `https://github.com/${user}/${encodeURIComponent(project.repo)}`);
+  for (const link of [live, code].filter(Boolean)) {
+    link.setAttribute("aria-label", `${link.textContent}: ${project.name}`);
+    links.append(link);
+  }
+  article.append(links);
+  return article;
+}
+
+function makeJob(job) {
+  const article = makeEntry(`job-${job.company.replace(/\W+/g, "-")}`, job.company, job.role);
+  article.append(make("p", "when", [job.dates, job.place].filter(Boolean).join(", ")));
+  if (job.highlights?.length) {
+    const list = make("ul");
+    list.append(...job.highlights.map((text) => make("li", "", text)));
+    article.append(list);
+  }
+  return article;
+}
+
+function fillSection(id, elements) {
+  if (!elements.length) {
+    document.querySelector(`.bar a[href="#${id}"]`)?.remove();
+    return;
+  }
+  $(`${id}-list`).append(...elements);
+  $(id).hidden = false;
+}
+
+/* The map */
+
+function startMap(profile) {
+  const entries = [
+    ...(profile.projects ?? []).map((project) => ({
+      id: `project-${project.repo}`, kind: "project", label: project.name,
+      texts: [[project.name, 2], [project.tags?.join(" "), 3], [project.keywords?.join(" "), 1.5], [project.summary, 1]],
+    })),
+    ...(profile.experience ?? []).map((job) => ({
+      id: `job-${job.company.replace(/\W+/g, "-")}`, kind: "job", label: job.company,
+      texts: [[job.company, 2], [job.role, 1], [job.keywords?.join(" "), 1.5], [job.highlights?.join(" "), 1.5]],
+    })),
+  ];
+  if (!entries.length) {
+    $("map").hidden = true;
+    return null;
+  }
+  const { points, search } = buildSpace(entries, (profile.skills ?? []).flatMap((group) => group.items ?? []));
+  const hint = "Names with more in common tend to sit closer together. Drag my photo to see what’s nearby.";
+
+  // aloud: whether a screen reader should announce it. Scrolling past things should stay silent.
+  function say(text, node, aloud = true) {
+    $("caption").setAttribute("aria-live", aloud ? "polite" : "off");
+    $("caption").textContent = text;
+    $("read").hidden = !node;
+    if (node) {
+      $("read").textContent = `Read about ${node.label}`;
+      $("read").href = `#${node.id}`;
     }
   }
-  element.append(heading, details);
 
+  function describe(node, aloud) {
+    const others = map.nearest().filter((other) => other.id !== node.id && !(node.kind === "skill" && other.kind === "skill"));
+    say(others.length ? `Near ${node.label}: ${listed(others.slice(0, 3).map((other) => other.label))}.` : `${node.label}.`,
+      node.kind === "skill" ? null : node, aloud);
+  }
+
+  function visit(node, aloud = true) {
+    $("query").value = "";
+    markExample("");
+    map.visit(node.id);
+    describe(node, aloud);
+  }
+
+  const map = createMap({
+    space: $("space"), canvas: $("field"), names: $("names"), face: $("face"), points,
+    onPick(node) {
+      visit(node);
+      if (node.kind !== "skill" && sideBySide.matches) goTo(node.id);
+    },
+    onMove(nodes) {
+      $("query").value = "";
+      markExample("");
+      say(nodes.length ? `Closest here: ${listed(nodes.slice(0, 3).map((node) => node.label))}.` : hint);
+    },
+  });
+
+  function markExample(text) {
+    for (const button of $("examples").children) button.setAttribute("aria-pressed", String(button.textContent === text));
+  }
+
+  function ask(text) {
+    const query = text.trim();
+    markExample(query);
+    if (!query) {
+      map.home();
+      return say(hint);
+    }
+    const scores = search(query);
+    if (!Math.max(...scores)) {
+      map.home();
+      return say(`Nothing on the map is close to “${query}”. Try a technology, such as React.`);
+    }
+    map.search(scores);
+    const nearest = map.nearest();
+    const work = nearest.filter((node) => node.kind !== "skill");
+    say(`Closest to “${query}”: ${listed((work.length ? work : nearest).slice(0, 3).map((node) => node.label))}.`, work[0]);
+  }
+
+  for (const example of profile.searchExamples ?? []) {
+    const button = make("button", "", example);
+    button.type = "button";
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => {
+      $("query").value = $("query").value === example ? "" : example;
+      ask($("query").value);
+    });
+    $("examples").append(button);
+  }
+  let typing;
+  $("query").addEventListener("input", () => {
+    clearTimeout(typing);
+    typing = setTimeout(() => ask($("query").value), 160);
+  });
+  $("query").addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    $("query").value = "";
+    ask("");
+  });
+  $("read").addEventListener("click", (event) => {
+    event.preventDefault();
+    goTo($("read").hash.slice(1));
+  });
+
+  // Beside the text, the photo follows along: it visits whatever is being read.
+  let reading = null, queued = false;
+  function follow() {
+    queued = false;
+    if (!sideBySide.matches) return;
+    let current = null;
+    for (const entry of document.querySelectorAll(".entry")) {
+      if (entry.getBoundingClientRect().top < innerHeight * 0.22 + 40) current = entry;
+    }
+    if (current && current.getBoundingClientRect().bottom < innerHeight * 0.12) current = null;
+    if (current === reading) return;
+    reading?.classList.remove("reading");
+    reading = current;
+    reading?.classList.add("reading");
+    const node = points.find((point) => point.id === current?.id);
+    if (node) return visit(node, false);
+    $("query").value = "";
+    markExample("");
+    map.home();
+    say(hint, null, false);
+  }
+  addEventListener("scroll", () => {
+    if (!queued) requestAnimationFrame(follow);
+    queued = true;
+  }, { passive: true });
+
+  say(hint);
   return {
-    element, heading, featured, year,
-    strongWords: wordsIn([name, ...tags].join(" ")),
-    weakWords: wordsIn(summary ?? ""),
+    map, points,
+    showSkill(id) {
+      if (!sideBySide.matches) $("map").scrollIntoView({ behavior: still.matches ? "auto" : "smooth" });
+      visit(points.find((point) => point.id === id));
+    },
   };
 }
 
-// How well each project matches the search, from 0 to 1. The best match always gets 1.
-function closenessTo(query) {
-  const terms = wordsIn(query).filter((word) => !STOP_WORDS.has(word));
-  const scores = items.map(() => 0);
-  for (const term of terms) {
-    const score = (same) => items.map((item) =>
-      item.strongWords.some(same) ? 3 : item.weakWords.some(same) ? 1 : 0);
-    let found = score((word) => word === term);
-    // Half-typed words count only when no project has the exact word, so "java" is not "javascript".
-    if (!found.some(Boolean) && term.length > 1) found = score((word) => word.startsWith(term));
-    found.forEach((points, i) => { scores[i] += points; });
-  }
-  const best = Math.max(...scores, 1);
-  return scores.map((score) => score / best);
-}
-
-// With no search, newer work is larger.
-function closenessByYear() {
-  const years = items.filter((item) => item.featured).map((item) => item.year ?? 0);
-  const newest = Math.max(...years);
-  return items.map((item) =>
-    item.featured ? Math.max(0.2, 0.8 - (newest - (item.year ?? 0)) * 0.1) : 0);
-}
-
-function render() {
-  const query = $("query").value.trim();
-  const closeness = query ? closenessTo(query) : closenessByYear();
-  const matches = closeness.filter(Boolean).length;
-  const searching = Boolean(query) && matches > 0;
-
-  const before = new Map(items.map(({ element, heading }) =>
-    [element, element.isConnected && !element.hidden ? heading.getBoundingClientRect() : null]));
-
-  const order = items.map((item, i) => ({ ...item, closeness: closeness[i] }));
-  if (searching) order.sort((a, b) => b.closeness - a.closeness);
-
-  let repos = 0;
-  for (const { element, featured, closeness: value } of order) {
-    element.style.setProperty("--closeness", value);
-    element.classList.toggle("far", searching && value === 0);
-    if (!featured) {
-      if (searching) element.hidden = value === 0;
-      else element.hidden = ++repos > REPOS_SHOWN && !showAll;
+function fillSkills(groups, view) {
+  if (!groups?.some((group) => group.items?.length)) return;
+  for (const group of groups) {
+    const list = make("dd");
+    for (const skill of group.items ?? []) {
+      const point = view?.points.find((other) => other.kind === "skill" && other.label === skill);
+      const element = make(point ? "button" : "span", point ? "textual" : "", skill);
+      if (point) {
+        element.type = "button";
+        element.addEventListener("click", () => view.showSkill(point.id));
+      }
+      list.append(element);
     }
+    $("skills-list").append(make("dt", "", group.group), list);
   }
-  $("projects").replaceChildren(...order.map((item) => item.element));
-  animateFrom(before);
-
-  $("more").hidden = searching || showAll || repos <= REPOS_SHOWN;
-  $("more").textContent = `Show all ${repos} other repositories`;
-  $("status").textContent = !query
-    ? "My newest projects are larger. Search, and the closest match grows."
-    : searching
-      ? `${matches} ${matches === 1 ? "project matches" : "projects match"} “${query}”, closest first.`
-      : `Nothing here matches “${query}”. Try a technology such as React, or one of the examples.`;
-  for (const button of $("examples").children) {
-    button.setAttribute("aria-pressed", String(button.textContent === query));
-  }
+  $("skills").hidden = false;
 }
 
-// Slides each project name from where it was to where it is now.
-function animateFrom(before) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  for (const { element, heading } of items) {
-    const old = before.get(element);
-    if (!old || element.hidden) continue;
-    const now = heading.getBoundingClientRect();
-    const lines = heading.firstChild.getClientRects?.().length;
-    const scale = lines === 1 ? old.height / now.height : 1;
-    if (old.top === now.top && scale === 1) continue;
-    heading.animate(
-      [{ transform: `translateY(${old.top - now.top}px) scale(${scale})` }, { transform: "none" }],
-      { duration: 450, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
-    );
-  }
+/* Moving around: theme, "Go to" menu, section links */
+
+function goTo(id) {
+  const target = $(id);
+  if (!target) return;
+  target.scrollIntoView({ behavior: still.matches ? "auto" : "smooth" });
+  (target.querySelector("h2, h3") ?? target).focus({ preventScroll: true });
 }
 
-function search(text) {
-  $("query").value = text;
-  render();
+function toggleTheme(view) {
+  const root = document.documentElement;
+  const dark = root.dataset.theme !== "dark";
+  const change = () => {
+    root.dataset.theme = dark ? "dark" : "light";
+    $("theme").setAttribute("aria-pressed", String(dark));
+    view?.map.recolour();
+  };
+  try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch { /* storage is optional */ }
+  if (!document.startViewTransition || still.matches) return change();
+  // The new theme opens outwards from the button.
+  const box = $("theme").getBoundingClientRect();
+  root.style.setProperty("--from", `${box.left + box.width / 2}px ${box.top + box.height / 2}px`);
+  document.startViewTransition(change);
+}
+
+function startMenu(profile, view) {
+  const jump = (id) => () => goTo(id);
+  const open = (link) => () => { location.href = link.href; };
+  const actions = [
+    ...["projects", "experience", "skills", "education", "credentials"].filter((id) => !$(id).hidden)
+      .map((id) => [$(`${id}-title`).textContent, "Section", jump(id)]),
+    ["Contact", "Section", jump("contact")],
+    ...[...document.querySelectorAll("#projects .entry")].map((entry) => [entry.querySelector("h3").textContent, "Project", jump(entry.id)]),
+    ...[...document.querySelectorAll("#experience .entry")].map((entry) => [entry.querySelector("h3").textContent, "Job", jump(entry.id)]),
+    ...contactLinks(profile).map((link) => [link.textContent, "Link", open(link)]),
+    ["Switch theme", "Setting", () => toggleTheme(view)],
+  ];
+  const items = actions.map(([label, kind, run]) => {
+    const item = make("li");
+    const button = make("button", "", label);
+    button.type = "button";
+    button.append(make("span", "", kind));
+    button.addEventListener("click", () => { $("menu").close(); run(); });
+    item.append(button);
+    return item;
+  });
+  $("menu-list").append(...items);
+
+  const shown = () => items.filter((item) => !item.hidden).map((item) => item.firstChild);
+  const show = () => {
+    $("menu-filter").value = "";
+    for (const item of items) item.hidden = false;
+    $("menu-empty").hidden = true;
+    $("menu").showModal();
+  };
+  $("open-menu").addEventListener("click", show);
+  $("menu-key").textContent = matchMedia("(hover: hover)").matches
+    ? (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K") : "";
+  addEventListener("keydown", (event) => {
+    if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey)) return;
+    event.preventDefault();
+    if ($("menu").open) $("menu").close(); else show();
+  });
+  $("menu-filter").addEventListener("input", () => {
+    const text = $("menu-filter").value.trim().toLowerCase();
+    items.forEach((item, i) => { item.hidden = !actions[i].slice(0, 2).join(" ").toLowerCase().includes(text); });
+    $("menu-empty").hidden = shown().length > 0;
+  });
+  $("menu").addEventListener("keydown", (event) => {
+    const buttons = shown(), at = buttons.indexOf(document.activeElement);
+    if (event.key === "ArrowDown") buttons[(at + 1) % buttons.length]?.focus();
+    else if (event.key === "ArrowUp") (at <= 0 ? $("menu-filter") : buttons[at - 1]).focus();
+    else if (event.key === "Enter" && at < 0) buttons[0]?.click();
+    else return;
+    event.preventDefault();
+  });
+  $("menu").addEventListener("click", (event) => { if (event.target === $("menu")) $("menu").close(); });
 }
 
 /* GitHub */
@@ -159,8 +353,8 @@ async function fetchRepos(user) {
     { headers: { accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(10000) },
   );
   if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
-  const repos = (await response.json()).map(({ name, html_url, description, language, topics, pushed_at, fork, archived }) =>
-    ({ name, html_url, description, language, topics, pushed_at, fork, archived }));
+  const repos = (await response.json()).map(({ name, html_url, description, language, pushed_at, fork, archived }) =>
+    ({ name, html_url, description, language, pushed_at, fork, archived }));
   try {
     sessionStorage.setItem(key, JSON.stringify({ time: Date.now(), repos }));
   } catch { /* storage is optional */ }
@@ -177,92 +371,29 @@ async function addRepos(profile) {
 
   const note = $("github-note");
   try {
-    const repos = await fetchRepos(user);
-    items.push(...repos
-      .filter((repo) => !repo.fork && !repo.archived && !skip.has(repo.name.toLowerCase()))
-      .map((repo) => makeItem({
-        name: repo.name.replace(/[-_]+/g, " "),
-        url: repo.html_url,
-        summary: repo.description,
-        tags: [repo.language, ...(repo.topics ?? [])].filter(Boolean),
-        updated: new Date(repo.pushed_at).getFullYear(),
-      })));
-    note.textContent = "Other repositories are listed straight from GitHub, most recently updated first. ";
+    const repos = (await fetchRepos(user))
+      .filter((repo) => !repo.fork && !repo.archived && !skip.has(repo.name.toLowerCase()));
+    const items = repos.map((repo, i) => {
+      const item = make("li");
+      const name = repo.name.replace(/[-_]+/g, " ");
+      item.append(makeLink(name, repo.html_url) ?? name);
+      item.append(make("span", "", [repo.description, repo.language, `updated ${new Date(repo.pushed_at).getFullYear()}`].filter(Boolean).join(", ")));
+      item.hidden = i >= REPOS_SHOWN;
+      return item;
+    });
+    $("repos").append(...items);
+    $("repos-title").hidden = !items.length;
+    $("more").hidden = items.length <= REPOS_SHOWN;
+    $("more").textContent = `Show all ${items.length} repositories`;
+    $("more").addEventListener("click", () => {
+      for (const item of items) item.hidden = false;
+      $("more").hidden = true;
+      items[REPOS_SHOWN].querySelector("a")?.focus();
+    });
   } catch {
     note.textContent = "GitHub’s list of other repositories didn’t load. ";
   }
   note.append(makeLink("See everything on GitHub", `https://github.com/${user}`));
-}
-
-/* The rest of the page */
-
-function fillIntro(profile) {
-  $("name").textContent = profile.name;
-  $("headline").textContent = profile.headline ?? "";
-  $("about").textContent = profile.about ?? "";
-  if (profile.photo?.src) {
-    $("photo").src = profile.photo.src;
-    $("photo").alt = profile.photo.alt ?? "";
-    $("photo").hidden = false;
-  }
-
-  const contactLinks = () => {
-    const links = (profile.links ?? []).map((link) => makeLink(link.label, link.url));
-    if (/^[^\s@?&]+@[^\s@?&]+$/.test(profile.email ?? "")) {
-      const email = make("a", "", "Email");
-      email.href = `mailto:${profile.email}`;
-      links.push(email);
-    }
-    return links.filter(Boolean);
-  };
-  const action = profile.action && makeLink(profile.action.label, profile.action.url, "button");
-  $("actions").append(...[action].filter(Boolean), ...contactLinks());
-  $("contact-links").append(...contactLinks());
-  if (profile.contact) $("contact-text").textContent = profile.contact;
-}
-
-function fillHistory(id, entries, build) {
-  if (!entries?.length) {
-    document.querySelector(`nav a[href="#${id}"]`)?.remove();
-    return;
-  }
-  $(`${id}-list`).append(...entries.flatMap(build));
-  $(id).hidden = false;
-}
-
-function fillExperience(job) {
-  const article = make("article");
-  article.append(
-    make("h3", "", job.role),
-    make("p", "where", [job.company, job.dates].filter(Boolean).join(", ")),
-  );
-  if (job.highlights?.length) {
-    const list = make("ul");
-    list.append(...job.highlights.map((text) => make("li", "", text)));
-    article.append(list);
-  }
-  return [article];
-}
-
-// A skill is clickable only when at least one featured project uses it.
-function fillSkills(group) {
-  const list = make("dd");
-  for (const skill of group.items ?? []) {
-    const words = wordsIn(skill);
-    const used = items.some((item) => words.every((word) => item.strongWords.includes(word)));
-    const element = make(used ? "button" : "span", used ? "skill" : "", skill);
-    if (used) {
-      element.type = "button";
-      element.addEventListener("click", () => {
-        search(skill);
-        $("query").focus({ preventScroll: true });
-        $("work").scrollIntoView();
-      });
-      $("skills-hint").hidden = false;
-    }
-    list.append(element);
-  }
-  return [make("dt", "", group.group), list];
 }
 
 async function start() {
@@ -271,41 +402,23 @@ async function start() {
   const profile = await response.json();
 
   fillIntro(profile);
-  items = (profile.projects ?? []).map((project) => makeItem({
-    ...project,
-    url: `https://github.com/${profile.github}/${project.repo}`,
-    featured: true,
-  }));
-  fillHistory("experience", profile.experience, fillExperience);
-  fillHistory("skills", profile.skills, fillSkills);
-  fillHistory("education", profile.education, (entry) => fillExperience({
-    role: entry.course, company: entry.school, dates: entry.dates,
-  }));
+  fillSection("projects", (profile.projects ?? []).map((project) => makeProject(project, profile.github)));
+  fillSection("experience", (profile.experience ?? []).map(makeJob));
+  fillSection("education", (profile.education ?? []).map((entry, i) =>
+    makeEntry(`education-${i}`, entry.course, [entry.school, entry.dates].filter(Boolean).join(", "))));
+  fillSection("credentials", (profile.credentials ?? []).map((entry, i) =>
+    makeEntry(`credential-${i}`, entry.title, entry.kind)));
 
-  for (const example of profile.searchExamples ?? []) {
-    const button = make("button", "", example);
-    button.type = "button";
-    button.addEventListener("click", () => search($("query").value === example ? "" : example));
-    $("examples").append(button);
-  }
-  let typing;
-  $("query").addEventListener("input", () => {
-    clearTimeout(typing);
-    typing = setTimeout(render, 150);
-  });
-  $("more").addEventListener("click", () => {
-    showAll = true;
-    const firstNew = items.find((item) => item.element.hidden);
-    render();
-    firstNew?.element.querySelector("a")?.focus();
-  });
-
-  render();
+  await document.fonts.load('600 16px "Mona Sans"').catch(() => {}); // names are measured, so wait for their font
+  const view = startMap(profile);
+  fillSkills(profile.skills, view);
+  startMenu(profile, view);
+  $("theme").setAttribute("aria-pressed", String(document.documentElement.dataset.theme === "dark"));
+  $("theme").addEventListener("click", () => toggleTheme(view));
   await addRepos(profile);
-  render();
 }
 
 start().catch((error) => {
   console.error(error);
-  $("status").textContent = "This page’s content didn’t load. Reload to try again, or visit github.com/satyakumaritekela.";
+  $("about").textContent = "The rest of this page didn’t load. Reload to try again, or visit github.com/satyakumaritekela.";
 });

@@ -1,16 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
-  <title>Satya Kumar Itekela, full-stack developer</title>
-  <meta name="description" content="Projects and experience of Satya Kumar Itekela, a full-stack developer learning AI engineering in public.">
-  <meta property="og:title" content="Satya Kumar Itekela, full-stack developer">
+  <title>Satya Kumar Itekela, full-stack software engineer</title>
+  <meta name="description" content="Projects and experience of Satya Kumar Itekela, a full-stack software engineer building web applications and search that works by meaning.">
+  <meta property="og:title" content="Satya Kumar Itekela, full-stack software engineer">
   <meta property="og:description" content="Web applications, and search that works by meaning.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://satyakumaritekela.github.io/">
-  <meta name="theme-color" content="#cfdeee">
+  <meta name="color-scheme" content="light dark">
+  <script src="theme.js"></script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -18,65 +19,88 @@
 </head>
 <!-- The words on this page come from data/profile.json. Edit that file, not this one. -->
 <body>
-  <a class="skip" href="#work">Skip to projects</a>
+  <a class="skip" href="#projects">Skip to projects</a>
 
-  <header class="hero">
-    <img class="portrait" id="photo" alt="" width="1440" height="1177" hidden>
-    <div class="wrap hero-text">
+  <div class="layout">
+    <header class="bar">
       <nav aria-label="Page sections">
-        <a href="#work">Projects</a>
+        <a href="#projects">Projects</a>
         <a href="#experience">Experience</a>
-        <a href="#skills">Skills</a>
         <a href="#contact">Contact</a>
       </nav>
+      <button id="open-menu" type="button" aria-haspopup="dialog">Go to<kbd id="menu-key"></kbd></button>
+      <button id="theme" type="button" aria-label="Dark theme" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      </button>
+    </header>
+
+    <section class="hero" id="top" aria-labelledby="name">
       <h1 id="name">Satya Kumar Itekela</h1>
-      <div class="intro">
-        <p class="headline" id="headline"></p>
-        <p id="about"></p>
-        <p class="actions" id="actions"></p>
-      </div>
-    </div>
-  </header>
+      <p class="headline" id="headline">Full-stack software engineer</p>
+      <p class="about" id="about"></p>
+      <p class="actions" id="actions"><a class="button" href="#projects">See projects</a></p>
+    </section>
 
-  <main>
-    <section class="work" id="work" aria-labelledby="work-title">
-      <div class="wrap">
-        <h2 id="work-title"><label for="query">What are you looking for?</label></h2>
-        <input id="query" type="search" autocomplete="off" spellcheck="false" placeholder="A technology, a topic, a kind of app">
+    <section class="map" id="map" aria-label="Map of projects, jobs and skills">
+      <div class="ask">
+        <label class="hidden-label" for="query">Search the map</label>
+        <input id="query" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Search my work">
         <div class="examples" id="examples" role="group" aria-label="Example searches"></div>
-        <p class="status" id="status" role="status"></p>
-        <ol class="projects" id="projects"></ol>
-        <button class="more" id="more" type="button" hidden></button>
-        <p class="note" id="github-note"></p>
       </div>
+      <div class="space" id="space">
+        <canvas id="field" aria-hidden="true"></canvas>
+        <div id="names" role="group" aria-label="Names on the map. Arrow keys move between them."></div>
+        <button class="face" id="face" type="button" aria-label="Move across the map with the arrow keys" aria-describedby="caption">
+          <img id="photo" alt="" width="256" height="256" draggable="false">
+        </button>
+      </div>
+      <p class="caption"><span id="caption" role="status"></span> <a id="read" href="#projects" hidden></a></p>
     </section>
 
-    <section class="wrap past" id="experience" hidden>
-      <h2>Experience</h2>
-      <div id="experience-list"></div>
-    </section>
+    <main class="content">
+      <section id="projects" aria-labelledby="projects-title">
+        <h2 id="projects-title" tabindex="-1">Projects</h2>
+        <div id="projects-list"></div>
+        <h3 class="more-title" id="repos-title" hidden>More on GitHub</h3>
+        <ul class="repos" id="repos"></ul>
+        <button class="textual" id="more" type="button" hidden></button>
+        <p class="quiet" id="github-note"></p>
+      </section>
 
-    <section class="wrap past" id="skills" hidden>
-      <h2>Skills</h2>
-      <div>
-        <p class="hint" id="skills-hint" hidden>Pick an underlined skill to see the projects that use it.</p>
+      <section id="experience" aria-labelledby="experience-title" hidden>
+        <h2 id="experience-title" tabindex="-1">Experience</h2>
+        <div id="experience-list"></div>
+      </section>
+
+      <section id="skills" aria-labelledby="skills-title" hidden>
+        <h2 id="skills-title" tabindex="-1">Skills</h2>
+        <p class="quiet">Pick an underlined skill to see what sits near it on the map.</p>
         <dl id="skills-list"></dl>
-      </div>
-    </section>
+      </section>
 
-    <section class="wrap past" id="education" hidden>
-      <h2>Education</h2>
-      <div id="education-list"></div>
-    </section>
-  </main>
+      <section class="plain" id="education" aria-labelledby="education-title" hidden>
+        <h2 id="education-title" tabindex="-1">Education</h2>
+        <div id="education-list"></div>
+      </section>
 
-  <footer id="contact">
-    <div class="wrap">
-      <h2 id="contact-text">Contact</h2>
-      <p class="actions" id="contact-links"></p>
-    </div>
-  </footer>
+      <section class="plain" id="credentials" aria-labelledby="credentials-title" hidden>
+        <h2 id="credentials-title" tabindex="-1">Certifications and publications</h2>
+        <div id="credentials-list"></div>
+      </section>
 
-  <noscript><p class="wrap">This page needs JavaScript to load its content. You can see the same projects at <a href="https://github.com/satyakumaritekela">github.com/satyakumaritekela</a>.</p></noscript>
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title" tabindex="-1">Contact</h2>
+        <p class="actions" id="contact-links"></p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="menu" aria-label="Go to">
+    <input id="menu-filter" type="search" autocomplete="off" spellcheck="false" aria-label="Filter" placeholder="Go to a project, job or section">
+    <ul id="menu-list"></ul>
+    <p id="menu-empty" role="status" hidden>No match. Try a project, a company or a section.</p>
+  </dialog>
+
+  <noscript><p class="hero">This page needs JavaScript to load its content. You can see the same projects at <a href="https://github.com/satyakumaritekela">github.com/satyakumaritekela</a>.</p></noscript>
 </body>
 </html>
