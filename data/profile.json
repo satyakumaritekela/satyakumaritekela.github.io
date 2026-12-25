@@ -1,0 +1,154 @@
+{
+  "name": "Satya Kumar Itekela",
+  "github": "satyakumaritekela",
+  "photo": {
+    "src": "images/portrait.webp",
+    "alt": "Satya Kumar Itekela smiling, with the sea behind"
+  },
+  "headline": "Full-stack developer, now learning AI engineering in public.",
+  "about": "I’ve spent more than six years building web applications with TypeScript, React and Node. My latest project searches 2,504 quotes by what they mean, not just the words they use.",
+  "action": {
+    "label": "Try the quote search",
+    "url": "https://satyakumaritekela.github.io/RAG-pipeline/"
+  },
+  "links": [
+    { "label": "GitHub", "url": "https://github.com/satyakumaritekela" },
+    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/satyaitekela" }
+  ],
+  "email": "satyaitekela@gmail.com",
+
+  "searchExamples": ["semantic search", "real time", "React", "Android", "AWS", "Python"],
+
+  "projects": [
+    {
+      "name": "Quote search",
+      "repo": "RAG-pipeline",
+      "live": "https://satyakumaritekela.github.io/RAG-pipeline/",
+      "year": 2026,
+      "summary": "Ask a question and get the closest of 2,504 quotes, matched by meaning. A small embedding model in your browser turns the question into numbers, and a Qdrant vector database finds the nearest quotes. Indexing and retrieval are written twice, in TypeScript and in Python.",
+      "tags": ["TypeScript", "Python", "Qdrant", "MiniLM embeddings", "Semantic search", "RAG retrieval"]
+    },
+    {
+      "name": "AI labs",
+      "repo": "ai-labs",
+      "year": 2026,
+      "summary": "A public log of learning AI engineering, from Python basics towards LLM APIs, retrieval and agents. It holds topic notes, daily logs and small exercises.",
+      "tags": ["Python", "Learning log"]
+    },
+    {
+      "name": "Lift management",
+      "repo": "LiftManagement",
+      "year": 2022,
+      "summary": "A lift management system with a React interface and an Express server, both tested.",
+      "tags": ["TypeScript", "React", "Node.js", "Express"]
+    },
+    {
+      "name": "Shared calculator",
+      "repo": "calculator_logs",
+      "year": 2021,
+      "summary": "A calculator that shows every calculation to everyone connected, as it happens.",
+      "tags": ["Real time", "Socket.io", "React", "Node.js", "Express"]
+    },
+    {
+      "name": "Link shortener",
+      "repo": "Link-Shortening-Service",
+      "year": 2021,
+      "summary": "An API and small web page that turn long addresses into short ones.",
+      "tags": ["Node.js", "Express", "MongoDB"]
+    },
+    {
+      "name": "Ticket reservations",
+      "repo": "Project-TRS-Tourism-Application",
+      "year": 2021,
+      "summary": "A website and an Android app for finding tourist destinations and booking a ticket. The linked code is the Python service behind them.",
+      "tags": ["Python", "Android", "Docker", "Tourism"]
+    },
+    {
+      "name": "Taskatic",
+      "repo": "Taskatic",
+      "year": 2020,
+      "summary": "Team and project management on one page: tasks, backlogs, a calendar view of progress, and reports.",
+      "tags": ["React", "Node.js", "Express", "MongoDB"]
+    },
+    {
+      "name": "Learning management",
+      "repo": "Learning-Management-System",
+      "year": 2020,
+      "summary": "A serverless learning management system with user accounts, data processing, instant messaging and a virtual assistant.",
+      "tags": ["Serverless", "AWS", "Python", "Node.js", "React"]
+    },
+    {
+      "name": "Meal prep",
+      "repo": "MealPrep",
+      "year": 2020,
+      "summary": "An Android app for finding, watching and sharing recipes, with ingredients and nutrition facts for each one.",
+      "tags": ["Android", "Recipes"]
+    }
+  ],
+
+  "hiddenRepos": ["assessment", "Carousel"],
+
+  "experience": [
+    {
+      "role": "Web Software Developer",
+      "company": "Datifex",
+      "dates": "Joined January 2021",
+      "highlights": [
+        "Built REST APIs with Node.js and secured them with Azure Active Directory.",
+        "Developed live notifications that reach many users at once, using Socket.io.",
+        "Added OAuth 2.0 sign-in with the Microsoft Authentication Library."
+      ]
+    },
+    {
+      "role": "Front-end Engineer Intern",
+      "company": "Lupex Trade",
+      "dates": "May 2020 – July 2020",
+      "highlights": [
+        "Improved performance by replacing class-based React components with Hooks.",
+        "Managed application state with useReducer and useContext."
+      ]
+    },
+    {
+      "role": "Front End Engineer",
+      "company": "Dalhousie University",
+      "dates": "January 2020 – March 2020",
+      "highlights": [
+        "Designed pages and wrote new content for the Student Ratings of Instruction website.",
+        "Brought the HTML, CSS and JavaScript into Adobe Experience Manager."
+      ]
+    },
+    {
+      "role": "Full Stack Developer",
+      "company": "Tata Consultancy Services",
+      "dates": "June 2017 – August 2019",
+      "highlights": [
+        "Built reusable React components that cut work for other development teams by 20%.",
+        "Delivered over 50 user stories and enhancements, and fixed over 250 bugs and issues.",
+        "Mentored a team of new hires on the project’s architecture and technologies."
+      ]
+    }
+  ],
+
+  "skills": [
+    { "group": "Interfaces", "items": ["TypeScript", "JavaScript", "React", "Redux", "Angular", "HTML", "CSS", "Sass"] },
+    { "group": "Servers and data", "items": ["Node.js", "Express", "Spring Boot", "Java", "Python", "MongoDB", "SQL"] },
+    { "group": "Cloud", "items": ["AWS", "Google Cloud", "Firebase", "Docker", "Heroku"] },
+    { "group": "Mobile", "items": ["Android", "React Native"] },
+    { "group": "Search by meaning", "items": ["Qdrant", "Embeddings"] }
+  ],
+
+  "education": [
+    {
+      "course": "Master of Applied Computer Science",
+      "school": "Dalhousie University",
+      "dates": "September 2019 – April 2021"
+    },
+    {
+      "course": "Bachelor of Technology in Electronics and Communication Engineering",
+      "school": "Amrita University",
+      "dates": "June 2013 – May 2017"
+    }
+  ],
+
+  "contact": "Want to discuss a project, or just say hi? My inbox is open."
+}

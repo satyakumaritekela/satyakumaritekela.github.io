@@ -1,0 +1,198 @@
+/* All design choices live here. The words live in data/profile.json. */
+
+@font-face {
+  font-family: "Mona Sans";
+  src: url("fonts/mona-sans.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+
+:root {
+  --sky: #cfdeee;
+  --sea: #7e9cb9;
+  --deep: #0e2f57;
+  --ink: #0c2344;
+  --foam: #f4f8fc;
+  --slate: #465a78;
+  --haze: #b9cde3;
+  --buoy: #f5b82e;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--foam);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 "Mona Sans", system-ui, sans-serif;
+}
+
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; padding: 0; }
+ol { list-style: none; }
+a { color: inherit; text-underline-offset: 0.2em; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+
+.wrap { width: min(72rem, 100% - 2.5rem); margin-inline: auto; }
+
+.skip { position: absolute; z-index: 2; left: 1rem; top: -4rem; padding: 0.5rem 1rem; background: var(--foam); }
+.skip:focus { top: 1rem; }
+
+/* Hero. The sky and sea colours are sampled from the left edge of the portrait, and the
+   horizon sits at the same height, so the photo's sea runs across the whole page. */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    var(--sky), #bccde0 20%, #acc3db 35%, #b9d0e0 50%, #7c99ba 55%, #86a1bf 80%, #7b98b5);
+}
+.portrait {
+  position: absolute;
+  top: 0;
+  right: max(-6rem, (100vw - 90rem) / 2);
+  height: 100%;
+  width: auto;
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 92%, transparent);
+}
+.hero-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: max(42rem, min(100svh, 52rem));
+  padding-block: 1.5rem 3rem;
+}
+nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+nav a { padding-block: 0.35rem; font-weight: 550; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+h1 {
+  max-width: 6em;
+  margin-top: auto;
+  font-size: clamp(3rem, 7.2vw, 6rem);
+  font-weight: 750;
+  font-stretch: 110%;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.intro { height: 48%; padding-top: 2.5rem; max-width: 28.5rem; }
+.headline { margin-bottom: 0.75rem; font-size: 1.375rem; font-weight: 650; line-height: 1.3; text-wrap: balance; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-top: 1.5rem; }
+.actions a { padding-block: 0.35rem; font-weight: 600; }
+.actions a.button { padding: 0.7rem 1.2rem; background: var(--ink); color: #fff; text-decoration: none; }
+.actions a.button:hover { background: #1b4175; }
+.actions a.button:focus-visible { outline-color: var(--ink); }
+
+/* Projects. --closeness (0 to 1) is set by app.js: the closer the match, the larger and wider the name. */
+.work { padding-block: 5rem; background: var(--deep); color: #fff; }
+.work h2 { font-size: clamp(1.75rem, 3.4vw, 2.5rem); font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; }
+#query {
+  display: block;
+  width: 100%;
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  background: var(--buoy);
+  color: var(--ink);
+  font-size: clamp(1.125rem, 2.4vw, 1.625rem);
+  font-weight: 600;
+}
+#query::placeholder { color: var(--ink); opacity: 0.75; font-weight: 450; }
+#query:focus-visible { outline-color: #fff; }
+.examples { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 0.75rem; }
+.examples button, .skill, .more {
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+.examples button:hover, .skill:hover, .more:hover, .projects a:hover { text-decoration-thickness: 3px; }
+.examples button[aria-pressed="true"] { color: var(--buoy); font-weight: 650; }
+.status { margin-top: 3rem; color: var(--haze); }
+
+.projects li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 25rem);
+  gap: 0.5rem 3rem;
+  align-items: baseline;
+  padding-block: calc(0.4rem + var(--closeness) * 1.6rem);
+}
+.projects h3 {
+  transform-origin: left top;
+  font-size: calc(1.25rem + var(--closeness) * clamp(1.25rem, 4.4vw, 3.75rem));
+  font-stretch: calc(88% + var(--closeness) * 32%);
+  font-weight: calc(550 + var(--closeness) * 200);
+  line-height: 1.02;
+  letter-spacing: calc(var(--closeness) * -0.03em);
+  overflow-wrap: break-word;
+}
+.projects h3 a { text-decoration-thickness: 1px; text-decoration-color: transparent; }
+.projects h3 a:hover, .projects h3 a:focus-visible { text-decoration-color: currentColor; }
+.projects .tags { margin-top: 0.35rem; color: var(--haze); font-size: 0.9375rem; }
+.projects .source { display: inline-block; margin-top: 0.35rem; font-weight: 600; }
+.projects .far { color: var(--haze); }
+.projects .far .summary, .projects .far .source { display: none; }
+.projects .far .tags { margin: 0; }
+.more { margin-top: 1rem; font-weight: 600; }
+.note { max-width: 40rem; margin-top: 2.5rem; color: var(--haze); }
+
+/* Experience, skills, education */
+.past { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem 3rem; padding-block: 5rem 0; }
+.past h2, footer h2 { font-size: 1.75rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; }
+.past h3 { font-size: 1.25rem; font-weight: 650; line-height: 1.3; }
+.past article + article { margin-top: 2.5rem; }
+.past .where { color: var(--slate); }
+.past ul { max-width: 42rem; margin-top: 0.75rem; padding-left: 1.1rem; }
+.past li + li { margin-top: 0.3rem; }
+.past li::marker { color: var(--sea); }
+.hint { margin-bottom: 1.25rem; color: var(--slate); }
+#skills-list { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.75rem 1.5rem; }
+#skills-list dt { padding-block: 0.35rem; font-weight: 650; }
+#skills-list dd { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+#skills-list dd span { padding-block: 0.35rem; }
+
+footer { margin-top: 6rem; padding-block: 4rem; background: var(--sky); }
+footer h2 { max-width: 24em; text-wrap: balance; }
+
+@media (max-width: 60rem) {
+  /* Stacked: the words sit in the sky, the photo below carries the horizon. */
+  .hero { background: var(--sky); }
+  .hero-text { height: auto; padding-bottom: 0; }
+  h1 { margin-top: 3rem; }
+  .intro { height: auto; max-width: 34rem; padding-top: 1.25rem; }
+  .portrait {
+    position: relative;
+    right: auto;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 34rem;
+    margin-top: 1.5rem;
+    object-fit: cover;
+    object-position: top;
+    mask-image: linear-gradient(transparent, #000 7%);
+  }
+  .hero { display: flex; flex-direction: column-reverse; }
+  .projects li { grid-template-columns: minmax(0, 1fr); }
+  .past { grid-template-columns: minmax(0, 1fr); padding-top: 4rem; }
+}
+
+@media (max-width: 36rem) {
+  nav { justify-content: space-between; gap: 0.25rem 0.75rem; }
+  .work { padding-block: 3.5rem; }
+  #skills-list { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #skills-list dd { margin-bottom: 0.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
